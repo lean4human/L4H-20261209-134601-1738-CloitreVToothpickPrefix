@@ -1,0 +1,111 @@
+{
+  "clauses": [
+    {
+      "excerpt": "In the honeycomb graph, \\(A(x,y)=(0,x,y)\\) is adjacent to \\(B(x,y)\\), \\(B(x-1,y)\\), and \\(B(x,y-1)\\), where \\(B(x,y)=(1,x,y)\\).",
+      "id": "honeycomb-adjacency",
+      "lean_fragment": "def CloitreToothpick.edge (x y a b : ℤ) : Prop :=\n  (x = a ∧ y = b) ∨ (x = a + 1 ∧ y = b) ∨ (x = a ∧ y = b + 1)\n\n/-- The honeycomb graph of §2.1, with `false` denoting A and `true` denoting B. -/\ndef CloitreToothpick.graph : SimpleGraph (Bool × ℤ × ℤ) where\n  Adj u v :=\n    (u.1 = false ∧ v.1 = true ∧ CloitreToothpick.edge u.2.1 u.2.2 v.2.1 v.2.2) ∨\n    (v.1 = false ∧ u.1 = true ∧ CloitreToothpick.edge v.2.1 v.2.2 u.2.1 u.2.2)\n  symm := ⟨fun _ _ h => h.symm⟩\n  loopless := ⟨by rintro ⟨b, x, y⟩ h; cases b <;> simp_all⟩",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Write \\(L_{M,c}(z)\\) for its birth polynomial, seeded at \\(A(0,0)\\) at time zero. At each tick, vertices born on the previous tick propose to their retained neighbors. An untouched vertex receiving exactly one proposal is born, and one receiving several proposals is blocked. Both statuses persist.",
+      "id": "synchronous-first-touch",
+      "lean_fragment": "def CloitreToothpick.sendingNeighbors {V : Type*} [DecidableEq V]\n    (G : SimpleGraph V) [DecidableRel G.Adj] (D : Finset V) (t : ℕ)\n    (prior : V → Option (ℕ × ℕ)) (v : V) : Finset V :=\n  D.filter fun w => G.Adj v w ∧ prior w = some (t, 1)\n\n/-- Definition 3. A vertex stores its first proposal time and positive multiplicity. -/\ndef CloitreToothpick.state {V : Type*} [DecidableEq V]\n    (G : SimpleGraph V) [DecidableRel G.Adj] (D : Finset V) (seed : V) :\n    ℕ → V → Option (ℕ × ℕ)\n  | 0, v => if v ∈ D ∧ v = seed then some (0, 1) else none\n  | t + 1, v =>\n      match CloitreToothpick.state G D seed t v with\n      | some data => some data\n      | none =>\n          if v ∈ D then\n            let count :=\n              (CloitreToothpick.sendingNeighbors G D t (CloitreToothpick.state G D seed t) v).card\n            if count = 0 then none else some (t + 1, count)\n          else none",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For a power of two \\(M>c\\), take\n\\[\n\\Omega_{M,c}=\\{(b,x,y): b\\in\\{0,1\\},\\ x,y\\in\\mathbb Z,\\ x,y\\ge 0,\\ x+y<M,\\ 2x+y+b<2M-c\\}.\n\\]",
+      "id": "truncated-triangles",
+      "lean_fragment": "def CloitreToothpick.cutDomain (M c : ℕ) : Finset (Bool × ℤ × ℤ) :=\n  (Finset.product (Finset.univ : Finset Bool)\n    (Finset.product (Finset.Ico (0 : ℤ) M) (Finset.Ico (0 : ℤ) M))).filter fun v =>\n      v.2.1 + v.2.2 < (M : ℤ) ∧\n        2 * v.2.1 + v.2.2 + (if v.1 then 1 else 0) < ((2 * M - c : ℕ) : ℤ)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The coefficient of \\(z^t\\) in \\(L_{M,c}\\) counts births at time \\(t\\). Equation (17) defines\n\\[\nE_c(z)=z^{-(2M-c-1)}\\bigl(L_{M,c}(z)-L_{M,c+1}(z)\\bigr).\n\\]\nLemma 17 makes this independent of \\(M\\), and the Lean target uses the least eligible \\(M\\). Coefficients and corrections are integers.",
+      "id": "signed-kernel-coefficient",
+      "lean_fragment": "def CloitreToothpick.birthWeight (G : SimpleGraph (Bool × ℤ × ℤ))\n    [DecidableRel G.Adj] (D : Finset (Bool × ℤ × ℤ)) (t : ℕ)\n    (v : (Bool × ℤ × ℤ)) : ℤ :=\n  if CloitreToothpick.state G D (false, 0, 0) t v = some (t, 1) then 1 else 0\n\ndef CloitreToothpick.enclosureExponent (c : ℕ) : ℕ :=\n  Nat.find (show ∃ b : ℕ, c < 2 ^ b from ⟨c, Nat.lt_two_pow_self⟩)\n\n/-- Equation (17), read at the least dyadic height strictly greater than `c`. -/\ndef CloitreToothpick.kernelEntry (j c : ℕ) : ℤ :=\n  let M := 2 ^ CloitreToothpick.enclosureExponent c\n  let t := 2 * M - c - 1 + j\n  let D := CloitreToothpick.cutDomain M c\n  let D' := CloitreToothpick.cutDomain M (c + 1)\n  Finset.sum D fun v =>\n    @CloitreToothpick.birthWeight CloitreToothpick.graph CloitreToothpick.decAdj D t v -\n      @CloitreToothpick.birthWeight CloitreToothpick.graph CloitreToothpick.decAdj D' t v",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For each \\(j\\ge 1\\), put \\(p_j=2^{\\lfloor\\log_2 j\\rfloor+2}\\) and\n\\[\n\\pi_j(r)=e_j\\bigl(j-1+((r-j+1)\\bmod p_j)\\bigr),\\qquad 0\\le r<p_j.\n\\]\nThe remainder of the signed integer \\(r-j+1\\) is taken in \\(\\{0,\\ldots,p_j-1\\}\\).",
+      "id": "period-and-list-index",
+      "lean_fragment": "def CloitreToothpick.columnPeriod (j : ℕ) : ℕ := 2 ^ (j.log2 + 2)\n\n/-- The representative in (43), using the integer remainder on the signed offset. -/\ndef CloitreToothpick.periodIndex (j p r : ℕ) : ℕ :=\n  ((j : ℤ) - 1 + (((r : ℤ) - j + 1) % p)).toNat",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every integer \\(j\\ge 1\\) and every integer \\(c\\) with \\(0\\le c\\le j-2\\), does the prefix agree with its period translate and the period-list entry,\n\\[\ne_j(c)=e_j(c+p_j)=\\pi_j(c\\bmod p_j),\n\\]\nso that the prefix correction \\(\\eta_j(c)=e_j(c)-\\pi_j(c\\bmod p_j)\\) vanishes? For \\(j=1\\) the prefix is empty.",
+      "id": "prefix-range",
+      "lean_fragment": "∀ j c : ℕ, 1 ≤ j → c + 2 ≤ j →\n    let p := CloitreToothpick.columnPeriod j\n    let index := CloitreToothpick.periodIndex j p (c % p)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "\\[\ne_j(c)=e_j(c+p_j)=\\pi_j(c\\bmod p_j),\n\\]\nso that the prefix correction \\(\\eta_j(c)=e_j(c)-\\pi_j(c\\bmod p_j)\\) vanishes? For \\(j=1\\) the prefix is empty.",
+      "id": "prefix-equalities-and-zero-correction",
+      "lean_fragment": "    CloitreToothpick.kernelEntry j c = CloitreToothpick.kernelEntry j (c + p) ∧\n      CloitreToothpick.kernelEntry j (c + p) = CloitreToothpick.kernelEntry j index ∧\n      CloitreToothpick.kernelEntry j c - CloitreToothpick.kernelEntry j index = 0",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-413dedd5d3d6e3df90ae328ffe0909153124ab40",
+  "reading": {
+    "en": {
+      "contribution": "The frozen target expresses the universal prefix question by reading signed birth counts in two adjacent honeycomb cuts and comparing the prefix coefficient, its period translate, and the list representative selected by Euclidean remainder.",
+      "credit": "Benoît Cloitre posed this question in §9 of arXiv:2611.23172v1 (2026), proved eventual periodicity in Theorem 39, and certified degrees 1 through 63 in Proposition 43. The full positive result is recorded as CloitreVToothpickPrefix.result by TrureTuring contributors.",
+      "motivation": "The eventual period leaves the first j−1 columns of coefficient degree j unresolved. If every prefix correction vanishes, each coefficient can be read from the period list and the polynomial term in the binomial-window formula of Proposition 40 vanishes.",
+      "statement": "Let \\(e_j(c)=[z^j]E_c(z)\\) be the degree-\\(j\\) coefficient of the signed V-toothpick kernel at column \\(c\\). For each \\(j\\ge 1\\), put \\(p_j=2^{\\lfloor\\log_2 j\\rfloor+2}\\) and\n\\[\n\\pi_j(r)=e_j\\bigl(j-1+((r-j+1)\\bmod p_j)\\bigr),\\qquad 0\\le r<p_j.\n\\]\nThe remainder of the signed integer \\(r-j+1\\) is taken in \\(\\{0,\\ldots,p_j-1\\}\\).\n\nFor every integer \\(j\\ge 1\\) and every integer \\(c\\) with \\(0\\le c\\le j-2\\), does the prefix agree with its period translate and the period-list entry,\n\\[\ne_j(c)=e_j(c+p_j)=\\pi_j(c\\bmod p_j),\n\\]\nso that the prefix correction \\(\\eta_j(c)=e_j(c)-\\pi_j(c\\bmod p_j)\\) vanishes? For \\(j=1\\) the prefix is empty.",
+      "title": "Do all prefix corrections in Cloitre’s V-toothpick sequence vanish?"
+    },
+    "zh": {
+      "contribution": "冻结命题从蜂窝图相邻截角区域的出生数之差读取带符号核系数，比较前缀项、周期平移项和按欧几里得余数选取的周期表项，并要求前缀修正恒为零。",
+      "credit": "Benoît Cloitre 在 2026 年预印本第 9 节提出此问，在定理 39 证明最终周期性，在命题 43 核验次数 1 至 63。TrureTuring 贡献者以固定声明 CloitreVToothpickPrefix.result 给出全范围证明。",
+      "motivation": "最终周期性留下次数 j 的前 j−1 列有待确定。若所有前缀修正均为零，就能用周期表按列指标的余数读取全部系数，命题 40 的二项式窗口公式中的多项式修正项也随之消失。",
+      "statement": "令 \\(e_j(c)=[z^j]E_c(z)\\) 为 V 形牙签序列第 \\(c\\) 列的带符号核多项式中 \\(z^j\\) 的系数。对每个 \\(j\\ge 1\\)，设 \\(p_j=2^{\\lfloor\\log_2 j\\rfloor+2}\\)，并定义\n\\[\n\\pi_j(r)=e_j\\bigl(j-1+((r-j+1)\\bmod p_j)\\bigr),\\qquad 0\\le r<p_j.\n\\]\n这里对有符号整数 \\(r-j+1\\) 取欧几里得余数，余数落在 \\(\\{0,\\ldots,p_j-1\\}\\)。\n\n对任意整数 \\(j\\ge 1\\) 和满足 \\(0\\le c\\le j-2\\) 的整数 \\(c\\)，前缀项是否等于其周期平移项和周期表中对应的项，即\n\\[\ne_j(c)=e_j(c+p_j)=\\pi_j(c\\bmod p_j),\n\\]\n从而前缀修正 \\(\\eta_j(c)=e_j(c)-\\pi_j(c\\bmod p_j)\\) 恒为零？当 \\(j=1\\) 时前缀为空。",
+      "title": "Cloitre 的 V 形牙签序列中，所有前缀修正都为零吗？"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-134601-1738-CloitreVToothpickPrefix",
+  "review_scope": {
+    "boundary_cases": "At j=1 the prefix is empty. The column c=j−1 belongs to Theorem 39. At c+1=M the deeper cut is permitted, and the signed offset in the period representative is computed in ℤ.",
+    "correspondence": {
+      "conclusion": "The goal states e_j(c)=e_j(c+p_j)=π_j(c mod p_j) and e_j(c)−π_j(c mod p_j)=0, in the affirmative direction of the original question.",
+      "correspondence": "On the prefix, c mod p_j=c and the signed offset is in (−p_j,0), so its Euclidean remainder makes the representative c+p_j. The conjunction therefore expresses precisely the zero correction.",
+      "definitions": "Use the honeycomb offsets and Definition 3 in §2.1, the truncated triangles of §4.1, the signed readout and its enclosure independence in equation (17) and Lemma 17, and the period and residue representative of equation (43).",
+      "hypotheses": "Take all natural j and c with j≥1 and c+2≤j, equivalent to 0≤c≤j−2. Each kernel term chooses a dyadic M strictly above its own column and uses M for both adjacent cuts.",
+      "reviewer": "site-review-suA-ieZkfepSGx4w8tCi8jnevHCYIWyFAyn9ZSP4Ayw",
+      "scope": "The obligation is universal prefix vanishing. The eventual range is supplied by Theorem 39, Proposition 43 concerns degrees at most 63, and an explicit rule for period lists is a separate question in the next sentence of §9.",
+      "source_statement": "Cloitre’s §9, p. 30, asks whether every prefix correction η_j vanishes. Its equivalent dyadic formulation appears in the same sentence. Equation (43) defines the correction and its prefix domain."
+    },
+    "dependencies": "The target imports Mathlib and defines the finite growth and coefficient readout directly. Lemma 17 justifies the least dyadic enclosure, Theorem 39 supplies the eventual range, and Proposition 37 gives e_0(c)=1 for the equivalent dyadic formulation.",
+    "domains": "The degree, column, time, and period are natural numbers. Each lattice vertex uses a Bool type and integral coordinates. Both cut domains are finite and signed birth weights and corrections are integers.",
+    "nonvacuity": "The pair j=2 and c=0 satisfies both hypotheses. Here p_j=8 and the representative is 8. Both retained domains are seeded at A(0,0) for each eligible column.",
+    "preparer": "site-publication-413dedd5d3d6e3df90ae328ffe0909153124ab40",
+    "reviewer": "site-review-suA-ieZkfepSGx4w8tCi8jnevHCYIWyFAyn9ZSP4Ayw",
+    "source_sha256": "d2b564fba3a76485999ce7a89eb9792daa5c577dc72b019afc4fe1ef983b8f30",
+    "target_digest": "10b4fca5f509550023bbf86541e15f31d45c3445237282c52d7aee2ec2f33f36"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Benoît Cloitre"
+    ],
+    "locator": "arXiv:2611.23172v1, §9, p. 30, paragraph on eventual periodicity and prefix corrections, first question. The correction is defined in §8.4, equation (43), p. 29.",
+    "path": "README.md",
+    "prior_credit": "Cloitre proves eventual periodicity in Theorem 39 and verifies vanishing through degree 63 in Proposition 43. TrureTuring contributors prove the full prefix statement in CloitreVToothpickPrefix.result at the fixed dev commit.",
+    "revision": "413dedd5d3d6e3df90ae328ffe0909153124ab40",
+    "sha256": "d2b564fba3a76485999ce7a89eb9792daa5c577dc72b019afc4fe1ef983b8f30"
+  },
+  "source_digest": "d2b564fba3a76485999ce7a89eb9792daa5c577dc72b019afc4fe1ef983b8f30",
+  "sources": {
+    "README.md": {
+      "sha256": "d2b564fba3a76485999ce7a89eb9792daa5c577dc72b019afc4fe1ef983b8f30"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\ndef CloitreToothpick.edge (x y a b : ℤ) : Prop :=\n  (x = a ∧ y = b) ∨ (x = a + 1 ∧ y = b) ∨ (x = a ∧ y = b + 1)\n\n/-- The honeycomb graph of §2.1, with `false` denoting A and `true` denoting B. -/\ndef CloitreToothpick.graph : SimpleGraph (Bool × ℤ × ℤ) where\n  Adj u v :=\n    (u.1 = false ∧ v.1 = true ∧ CloitreToothpick.edge u.2.1 u.2.2 v.2.1 v.2.2) ∨\n    (v.1 = false ∧ u.1 = true ∧ CloitreToothpick.edge v.2.1 v.2.2 u.2.1 u.2.2)\n  symm := ⟨fun _ _ h => h.symm⟩\n  loopless := ⟨by rintro ⟨b, x, y⟩ h; cases b <;> simp_all⟩\n\ndef CloitreToothpick.decAdj : DecidableRel CloitreToothpick.graph.Adj := by\n  intro u v\n  unfold CloitreToothpick.graph CloitreToothpick.edge\n  infer_instance\n\ndef CloitreToothpick.sendingNeighbors {V : Type*} [DecidableEq V]\n    (G : SimpleGraph V) [DecidableRel G.Adj] (D : Finset V) (t : ℕ)\n    (prior : V → Option (ℕ × ℕ)) (v : V) : Finset V :=\n  D.filter fun w => G.Adj v w ∧ prior w = some (t, 1)\n\n/-- Definition 3. A vertex stores its first proposal time and positive multiplicity. -/\ndef CloitreToothpick.state {V : Type*} [DecidableEq V]\n    (G : SimpleGraph V) [DecidableRel G.Adj] (D : Finset V) (seed : V) :\n    ℕ → V → Option (ℕ × ℕ)\n  | 0, v => if v ∈ D ∧ v = seed then some (0, 1) else none\n  | t + 1, v =>\n      match CloitreToothpick.state G D seed t v with\n      | some data => some data\n      | none =>\n          if v ∈ D then\n            let count :=\n              (CloitreToothpick.sendingNeighbors G D t (CloitreToothpick.state G D seed t) v).card\n            if count = 0 then none else some (t + 1, count)\n          else none\n\n/-- The truncated triangle Ω_{M,c} of §4.1. -/\ndef CloitreToothpick.cutDomain (M c : ℕ) : Finset (Bool × ℤ × ℤ) :=\n  (Finset.product (Finset.univ : Finset Bool)\n    (Finset.product (Finset.Ico (0 : ℤ) M) (Finset.Ico (0 : ℤ) M))).filter fun v =>\n      v.2.1 + v.2.2 < (M : ℤ) ∧\n        2 * v.2.1 + v.2.2 + (if v.1 then 1 else 0) < ((2 * M - c : ℕ) : ℤ)\n\n/-- The birth indicator at time `t` for the seed A(0, 0), valued in ℤ. -/\ndef CloitreToothpick.birthWeight (G : SimpleGraph (Bool × ℤ × ℤ))\n    [DecidableRel G.Adj] (D : Finset (Bool × ℤ × ℤ)) (t : ℕ)\n    (v : (Bool × ℤ × ℤ)) : ℤ :=\n  if CloitreToothpick.state G D (false, 0, 0) t v = some (t, 1) then 1 else 0\n\ndef CloitreToothpick.enclosureExponent (c : ℕ) : ℕ :=\n  Nat.find (show ∃ b : ℕ, c < 2 ^ b from ⟨c, Nat.lt_two_pow_self⟩)\n\n/-- Equation (17), read at the least dyadic height strictly greater than `c`. -/\ndef CloitreToothpick.kernelEntry (j c : ℕ) : ℤ :=\n  let M := 2 ^ CloitreToothpick.enclosureExponent c\n  let t := 2 * M - c - 1 + j\n  let D := CloitreToothpick.cutDomain M c\n  let D' := CloitreToothpick.cutDomain M (c + 1)\n  Finset.sum D fun v =>\n    @CloitreToothpick.birthWeight CloitreToothpick.graph CloitreToothpick.decAdj D t v -\n      @CloitreToothpick.birthWeight CloitreToothpick.graph CloitreToothpick.decAdj D' t v\n\ndef CloitreToothpick.columnPeriod (j : ℕ) : ℕ := 2 ^ (j.log2 + 2)\n\n/-- The representative in (43), using the integer remainder on the signed offset. -/\ndef CloitreToothpick.periodIndex (j p r : ℕ) : ℕ :=\n  ((j : ℤ) - 1 + (((r : ℤ) - j + 1) % p)).toNat\n\n/-- Cloitre, §9, prefix-correction question for the kernel columns of (43). -/\ndef wishpool_target_prop : Prop :=\n  ∀ j c : ℕ, 1 ≤ j → c + 2 ≤ j →\n    let p := CloitreToothpick.columnPeriod j\n    let index := CloitreToothpick.periodIndex j p (c % p)\n    CloitreToothpick.kernelEntry j c = CloitreToothpick.kernelEntry j (c + p) ∧\n      CloitreToothpick.kernelEntry j (c + p) = CloitreToothpick.kernelEntry j index ∧\n      CloitreToothpick.kernelEntry j c - CloitreToothpick.kernelEntry j index = 0\n",
+    "state": "preparing",
+    "target_digest": "10b4fca5f509550023bbf86541e15f31d45c3445237282c52d7aee2ec2f33f36"
+  },
+  "target_id": "proposition"
+}

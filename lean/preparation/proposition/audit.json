@@ -1,0 +1,97 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "A vertex cannot be adjacent to itself because both disjuncts require opposite Bool values. Negative coordinates can occur in the ambient graph.",
+      "clause": "honeycomb-adjacency",
+      "conclusion": "The graph adjacency gives exactly the neighbor relation used to decide which retained senders contribute proposals.",
+      "definitions": "The three disjuncts solve for the B coordinates as (x,y), (x−1,y), and (x,y−1). The reversed disjunct makes the graph undirected.",
+      "dependencies": "The graph uses integer equality and addition. The decidable adjacency follows by unfolding the finite disjunction of coordinate and Bool equalities.",
+      "hypotheses": "An edge joins opposite types. The cut geometry is imposed later on the growth domain, while the ambient honeycomb permits every integral coordinate.",
+      "nonvacuity": "A(0,0) and B(0,0) satisfy the same-coordinate disjunct, and both vertices are retained for M=2 and cut c=0.",
+      "quantifiers": "The adjacency predicate is defined for all ordered vertex pairs on Bool × ℤ × ℤ, and each offset may be tested at any integral x and y.",
+      "scope_and_credit": "Cloitre specifies these honeycomb offsets in §2.1, pp. 4–5. The graph here supplies the geometry for the finite growth of Definition 3.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "No proposal leaves a vertex untouched, and blocked vertices with multiplicity greater than one never send. A birth sends only at its recorded time.",
+      "clause": "synchronous-first-touch",
+      "conclusion": "A fresh vertex with one proposal is born, one with two or three is blocked, and the stored record persists through later ticks.",
+      "definitions": "The pair (t, m) stores the first proposal time and positive multiplicity, with m=1 encoding birth. Only retained neighbors recorded as (t,1) send at tick t.",
+      "dependencies": "The recursion uses the previous tick, the cardinality of distinct adjacent senders, and decidable equality. The two graph types give at most three neighbors.",
+      "hypotheses": "At tick zero the seed must lie in D to be born. A fresh update requires v in D, an empty earlier state, and at least one proposal.",
+      "nonvacuity": "In the M=2, c=0 triangle the retained seed A(0,0) sends to the retained B(0,0), which is born at time one.",
+      "quantifiers": "The recursive state specifies every natural tick and every vertex of the ambient graph. The coefficient readout specializes the seed and the finite domain.",
+      "scope_and_credit": "This is the ordinary finite-domain growth of Definition 3 on p. 5 and §4.1 on p. 11. The seed convention is A(0,0) at time zero.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At c+1=M the stricter cut is valid under §4.1. Both terms exclude x+y=M and the vertices on the respective strict diagonal thresholds.",
+      "clause": "truncated-triangles",
+      "conclusion": "The retained vertices coincide with Ω_{M,c} and Ω_{M,c+1}. The second cut is a subset of the first because its strict threshold is one smaller.",
+      "definitions": "The Bool type indexes the two lattice types, each integer interval enforces 0≤x,y<M, and the filter imposes the two strict bounds.",
+      "dependencies": "Nonnegative coordinates and x+y<M imply x<M and y<M. This justifies the finite product before applying the strict cut predicates.",
+      "hypotheses": "Under c<M, the deeper cut satisfies c+1≤M. Both values of 2M−cut are positive, so natural subtraction agrees with integer subtraction there.",
+      "nonvacuity": "For every eligible M the seed A(0,0) meets both strict inequalities in both triangles, because M≥1 and 2M−(c+1)≥M.",
+      "quantifiers": "For any nonnegative column c the selected M is dyadic and satisfies c<M. The coefficient reads both the cut at c and the cut at c+1 at that same M.",
+      "scope_and_credit": "The retained regions and seed for their birth polynomials are stated in §4.1, p. 11. Equation (17) reads the two adjacent cuts.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Vertices removed by the second cut contribute zero to its indicator. Since c+1≤M, the natural time offset equals the nonnegative paper offset.",
+      "clause": "signed-kernel-coefficient",
+      "conclusion": "The sum is [z^j]E_c from equation (17). Births in the first domain contribute positively and births in the second are subtracted.",
+      "definitions": "The signed readout sums the two integer birth indicators with subtraction at t=2M−c−1+j. The dyadic height uses the least exponent with c<2^b.",
+      "dependencies": "Coefficient extraction after the stated shift reads at t=2M−c−1+j. Lemma 17 ensures that the least eligible enclosure yields the manuscript kernel.",
+      "hypotheses": "The dyadic enclosure exists for every c because c<2^c. The two cuts use that same M and the same time t, and the deeper domain is contained in the first.",
+      "nonvacuity": "At c=0 the enclosure is M=1 and the two domains differ at B(0,0). The birth at time one gives e_0(0)=1, as in Lemma 17.",
+      "quantifiers": "The coefficient construction is defined for every natural degree j and column c, and each column independently selects its dyadic enclosure.",
+      "scope_and_credit": "Equation (17) and Lemma 17 are Cloitre’s definitions and result in §4.5, p. 14. The target uses their coefficient readout as an integer-valued function.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "When r<j−1 the signed offset is negative and wraps modulo the positive period. At r=j−1 the remainder is zero.",
+      "clause": "period-and-list-index",
+      "conclusion": "The representative lies between j−1 and j−1+p_j−1 and has residue r modulo p_j, so its kernel entry is exactly π_j(r).",
+      "definitions": "Nat.log2 at positive j is the floor of the binary logarithm. The signed offset r−j+1 is formed in ℤ before taking its Euclidean remainder.",
+      "dependencies": "The representative is that of equation (43). Theorem 39 identifies it with all coefficients of the same residue in the eventual range.",
+      "hypotheses": "The exponent gives p_j>0, so the remainder lies in [0,p_j). With j≥1 the sum j−1 plus that remainder is nonnegative before conversion to ℕ.",
+      "nonvacuity": "For j=2 and c=0, p_j=8 and the signed offset is −1. Its remainder is 7, giving representative 8 and a valid comparison.",
+      "quantifiers": "For each positive j the formula defines p_j and one list entry for each residue 0≤r<p_j. The target supplies r as the natural remainder of c.",
+      "scope_and_credit": "Cloitre defines the period length and list in §8.4, p. 29. The question of a rule for the lists is separately posed in §9, p. 30.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For j=1 the prefix is empty because no natural c satisfies c+2≤1. The column c=j−1 starts the eventual range of Theorem 39.",
+      "clause": "prefix-range",
+      "conclusion": "For every admissible pair the goal supplies both adjacent equalities and the vanishing signed correction using the same period and list entry.",
+      "definitions": "The local period is computed from the same j and the representative is selected using the residue of the same c modulo that period.",
+      "dependencies": "Over ℕ, c+2≤j states the integer prefix bound without using a truncated j−2. The list representative uses the positive period from the preceding clause.",
+      "hypotheses": "The proof obligation has exactly the two numeric hypotheses in the frozen statement. Finiteness of each individual growth domain introduces no bound on j or c.",
+      "nonvacuity": "The first admissible pair is j=2, c=0. Arbitrarily large degrees are also admissible, for example by choosing c=0 for each j≥2.",
+      "quantifiers": "The universal ordered pair (j,c) ranges over naturals with j≥1 and c+2≤j, precisely the integers j≥1 and 0≤c≤j−2.",
+      "scope_and_credit": "The prefix domain comes from §8.4, equation (43), and its universal vanishing is the first question of the kernel paragraph in §9.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The integer difference retains the sign in (43), and j=1 yields no forced coefficient equality. The condition imposes no claim of minimality on p_j.",
+      "clause": "prefix-equalities-and-zero-correction",
+      "conclusion": "In the prefix the representative is c+p_j, because the remainder adds p_j to the negative offset. The equalities thus express η_j(c)=0 in the affirmative direction.",
+      "definitions": "The first equality compares c and c+p_j. The second identifies the translated entry with π_j(c mod p_j), and the last conjunct subtracts the list entry from the prefix.",
+      "dependencies": "Theorem 39 gives the eventual comparison. With zero prefix correction this yields the equivalent dyadic formulation in §9, using the constant coefficient from Lemma 17.",
+      "hypotheses": "Since 0≤c≤j−2<p_j, the residue of c is c and its signed offset lies strictly between −p_j and zero. All three coefficients use integer values.",
+      "nonvacuity": "At j=2,c=0 the statement compares e_2(0) and e_2(8) and their signed difference. Vanishing of this difference allows a common nonzero coefficient.",
+      "quantifiers": "Both equalities and the zero correction hold jointly for each j≥1 and 0≤c≤j−2. Each kernel entry uses that same degree j.",
+      "scope_and_credit": "Cloitre asks for universal vanishing and verifies degrees through 63 in Proposition 43. The fixed TrureTuring declaration proves the full positive statement.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "a7334b4f45b4213f3ef79371126275666c0d091f16682dad43c47ffc5ad00864",
+  "repository": "lean4human/L4H-20261209-134601-1738-CloitreVToothpickPrefix",
+  "reviewer_operation": "site-review-suA-ieZkfepSGx4w8tCi8jnevHCYIWyFAyn9ZSP4Ayw",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The seven clauses cover the honeycomb graph and first-touch rule, both retained triangles and the signed coefficient in equation (17), the period representative in equation (43), and the full prefix range and conjunction. On this prefix the representative is exactly c+p_j, so the two equalities and the difference express the vanishing asked in §9. For every dyadic P and 1≤j<P the least dyadic above j divides P, hence p_j divides 2P. Theorem 39 extends periodicity to the eventual range and Proposition 37 supplies the constant coefficient, giving the equivalent formulation in §9. Conversely take P least dyadic above j to recover period p_j and hence the prefix correction. The following request for a rule for the period lists is independent.",
+  "source_digest": "d2b564fba3a76485999ce7a89eb9792daa5c577dc72b019afc4fe1ef983b8f30",
+  "target_id": "proposition"
+}

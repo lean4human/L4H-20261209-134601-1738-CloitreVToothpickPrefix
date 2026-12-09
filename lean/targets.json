@@ -24,6 +24,30 @@
           "value": "修正为零后，每个核系数都可由其列指标对所给周期的余数确定，命题 40 的二项式窗口公式中的多项式修正项也随之消失。"
         }
       },
+      "review": {
+        "boundary_cases": "At j=1 the prefix is empty. The column c=j−1 belongs to Theorem 39. At c+1=M the deeper cut is permitted, and the signed offset in the period representative is computed in ℤ.",
+        "correspondence": {
+          "conclusion": "The goal states e_j(c)=e_j(c+p_j)=π_j(c mod p_j) and e_j(c)−π_j(c mod p_j)=0, in the affirmative direction of the original question.",
+          "correspondence": "On the prefix, c mod p_j=c and the signed offset is in (−p_j,0), so its Euclidean remainder makes the representative c+p_j. The conjunction therefore expresses precisely the zero correction.",
+          "definitions": "Use the honeycomb offsets and Definition 3 in §2.1, the truncated triangles of §4.1, the signed readout and its enclosure independence in equation (17) and Lemma 17, and the period and residue representative of equation (43).",
+          "hypotheses": "Take all natural j and c with j≥1 and c+2≤j, equivalent to 0≤c≤j−2. Each kernel term chooses a dyadic M strictly above its own column and uses M for both adjacent cuts.",
+          "reviewer": "site-review-suA-ieZkfepSGx4w8tCi8jnevHCYIWyFAyn9ZSP4Ayw",
+          "scope": "The obligation is universal prefix vanishing. The eventual range is supplied by Theorem 39, Proposition 43 concerns degrees at most 63, and an explicit rule for period lists is a separate question in the next sentence of §9.",
+          "source_statement": "Cloitre’s §9, p. 30, asks whether every prefix correction η_j vanishes. Its equivalent dyadic formulation appears in the same sentence. Equation (43) defines the correction and its prefix domain."
+        },
+        "dependencies": "The target imports Mathlib and defines the finite growth and coefficient readout directly. Lemma 17 justifies the least dyadic enclosure, Theorem 39 supplies the eventual range, and Proposition 37 gives e_0(c)=1 for the equivalent dyadic formulation.",
+        "domains": "The degree, column, time, and period are natural numbers. Each lattice vertex uses a Bool type and integral coordinates. Both cut domains are finite and signed birth weights and corrections are integers.",
+        "evidence": {
+          "audit_sha256": "746286f110a7fd6e371c13611d1a3db43fe18760bc412d9e9f329b25941fcf90",
+          "owner_pull_request": 1,
+          "proposal_sha256": "a7334b4f45b4213f3ef79371126275666c0d091f16682dad43c47ffc5ad00864"
+        },
+        "nonvacuity": "The pair j=2 and c=0 satisfies both hypotheses. Here p_j=8 and the representative is 8. Both retained domains are seeded at A(0,0) for each eligible column.",
+        "preparer": "site-publication-413dedd5d3d6e3df90ae328ffe0909153124ab40",
+        "reviewer": "site-review-suA-ieZkfepSGx4w8tCi8jnevHCYIWyFAyn9ZSP4Ayw",
+        "source_sha256": "d2b564fba3a76485999ce7a89eb9792daa5c577dc72b019afc4fe1ef983b8f30",
+        "target_digest": "10b4fca5f509550023bbf86541e15f31d45c3445237282c52d7aee2ec2f33f36"
+      },
       "source": {
         "authors": [
           "Benoît Cloitre"
@@ -34,7 +58,7 @@
         "revision": "413dedd5d3d6e3df90ae328ffe0909153124ab40",
         "sha256": "d2b564fba3a76485999ce7a89eb9792daa5c577dc72b019afc4fe1ef983b8f30"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "10b4fca5f509550023bbf86541e15f31d45c3445237282c52d7aee2ec2f33f36"
     }
   }
