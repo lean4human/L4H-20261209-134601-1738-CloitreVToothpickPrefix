@@ -9,5 +9,33 @@
   "harness_revision": "3c7feca4c5b3db77c2eb837228d8c3240ce17095",
   "repository": "lean4human/L4H-20261209-134601-1738-CloitreVToothpickPrefix",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Let \\(e_j(c)=[z^j]E_c(z)\\) be the degree-\\(j\\) coefficient of the signed V-toothpick kernel at column \\(c\\). For each \\(j\\ge 1\\), put \\(p_j=2^{\\lfloor\\log_2 j\\rfloor+2}\\) and\n\\[\n\\pi_j(r)=e_j\\bigl(j-1+((r-j+1)\\bmod p_j)\\bigr),\\qquad 0\\le r<p_j.\n\\]\nThe remainder of the signed integer \\(r-j+1\\) is taken in \\(\\{0,\\ldots,p_j-1\\}\\).\n\nFor every integer \\(j\\ge 1\\) and every integer \\(c\\) with \\(0\\le c\\le j-2\\), does the prefix agree with its period translate and the period-list entry,\n\\[\ne_j(c)=e_j(c+p_j)=\\pi_j(c\\bmod p_j),\n\\]\nso that the prefix correction \\(\\eta_j(c)=e_j(c)-\\pi_j(c\\bmod p_j)\\) vanishes? For \\(j=1\\) the prefix is empty.",
+          "title": "Do all prefix corrections in Cloitre’s V-toothpick sequence vanish?",
+          "value": "Vanishing determines every coefficient in a kernel column from its residue modulo the stated period and removes the polynomial correction in the binomial-window formula of Proposition 40."
+        },
+        "zh": {
+          "statement": "令 \\(e_j(c)=[z^j]E_c(z)\\) 为 V 形牙签序列第 \\(c\\) 列的带符号核多项式中 \\(z^j\\) 的系数。对每个 \\(j\\ge 1\\)，设 \\(p_j=2^{\\lfloor\\log_2 j\\rfloor+2}\\)，并定义\n\\[\n\\pi_j(r)=e_j\\bigl(j-1+((r-j+1)\\bmod p_j)\\bigr),\\qquad 0\\le r<p_j.\n\\]\n这里对有符号整数 \\(r-j+1\\) 取欧几里得余数，余数落在 \\(\\{0,\\ldots,p_j-1\\}\\)。\n\n对任意整数 \\(j\\ge 1\\) 和满足 \\(0\\le c\\le j-2\\) 的整数 \\(c\\)，前缀项是否等于其周期平移项和周期表中对应的项，即\n\\[\ne_j(c)=e_j(c+p_j)=\\pi_j(c\\bmod p_j),\n\\]\n从而前缀修正 \\(\\eta_j(c)=e_j(c)-\\pi_j(c\\bmod p_j)\\) 恒为零？当 \\(j=1\\) 时前缀为空。",
+          "title": "Cloitre 的 V 形牙签序列中，所有前缀修正都为零吗？",
+          "value": "修正为零后，每个核系数都可由其列指标对所给周期的余数确定，命题 40 的二项式窗口公式中的多项式修正项也随之消失。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Benoît Cloitre"
+        ],
+        "locator": "arXiv:2611.23172v1, §9, p. 30, paragraph on eventual periodicity and prefix corrections, first question. The correction is defined in §8.4, equation (43), p. 29.",
+        "path": "README.md",
+        "prior_credit": "Cloitre proves eventual periodicity in Theorem 39 and verifies vanishing through degree 63 in Proposition 43. TrureTuring contributors prove the full prefix statement in CloitreVToothpickPrefix.result at the fixed dev commit.",
+        "revision": "413dedd5d3d6e3df90ae328ffe0909153124ab40",
+        "sha256": "d2b564fba3a76485999ce7a89eb9792daa5c577dc72b019afc4fe1ef983b8f30"
+      },
+      "state": "preparing",
+      "target_digest": "10b4fca5f509550023bbf86541e15f31d45c3445237282c52d7aee2ec2f33f36"
+    }
+  }
 }
