@@ -13,9 +13,8 @@ private theorem cloitre_state_eq {V : Type*} [DecidableEq V] (G : SimpleGraph V)
   | zero => rfl
   | succ t ih =>
       funext v
-      have atVertex := congrFun ih v
-      simp only [CloitreToothpick.state, HoneycombFirstTouch.state, atVertex, ih,
-        CloitreToothpick.sendingNeighbors, HoneycombFirstTouch.sendingNeighbors] <;> rfl
+      simp only [CloitreToothpick.state, HoneycombFirstTouch.state] <;>
+        rw [ih] <;> rfl
 
 private theorem cloitre_cutDomain_eq (M c : ℕ) :
     CloitreToothpick.cutDomain M c = omegaDomain M c := rfl
@@ -35,8 +34,8 @@ private theorem cloitre_birthWeight_eq (D : Finset (Bool × ℤ × ℤ)) (t : �
       have stateEq := congrFun
         (@cloitre_state_eq (Bool × ℤ × ℤ) inferInstance honeycombGraph repositoryAdjacency
           D (false, 0, 0) t) v
-      simp only [CloitreToothpick.birthWeight, HoneycombBirthKernel.birthWeight,
-        HoneycombFirstTouch.A, stateEq]
+      exact congrArg (fun stored : Option (ℕ × ℕ) =>
+        if stored = some (t, 1) then (1 : ℤ) else 0) stateEq
 
 private theorem cloitre_kernelEntry_eq (j c : ℕ) :
     CloitreToothpick.kernelEntry j c = HoneycombBirthKernel.birthKernelEntry j c := by
